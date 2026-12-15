@@ -527,12 +527,17 @@ button {
 }
 
 /* —— 简小单会话 —— */
+.screen--chat {
+  background-color: var(--jd-bk06);
+  background-image: var(--jd-chat-wash);
+}
+
 .chat-screen {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background-color: var(--jd-bk05);
+  background: transparent;
 }
 
 .chat-nav {

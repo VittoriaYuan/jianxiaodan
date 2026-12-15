@@ -31,6 +31,9 @@
       return;
     }
     chatScreen.hidden = !open;
+    if (screen) {
+      screen.classList.toggle("screen--chat", open);
+    }
     if (screenBody) {
       screenBody.hidden = open;
     }

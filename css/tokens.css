@@ -39,6 +39,13 @@
   --jd-home-wash-left: #fde2e1;
   --jd-home-wash-mid: #f3eaf1;
   --jd-home-wash-right: #d6dbf2;
+  /* 会话页只染头部。清淡蓝粉，状态栏和标题同一层，很快淡入 BK06。 */
+  --jd-chat-wash: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--jd-home-wash-right) 36%, var(--jd-bk06)) 0%,
+    color-mix(in srgb, var(--jd-home-wash-mid) 28%, var(--jd-bk06)) 78px,
+    var(--jd-bk06) 168px
+  );
 
   /* 消息页语义色。浅底在色组里没有同名项，挂语义名方便三端抄。
      课程接近 GD01 + 心情黄 soft；咨询接近 BL01。 */
