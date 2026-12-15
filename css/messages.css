@@ -1,0 +1,873 @@
+/*
+  消息页。组件只使用 tokens.css 里的变量。
+  布局只有横向 row 和纵向 column，对应
+    iOS     HStack / VStack
+    Android Row / Column
+    H5      flex
+
+  组件树：
+    MessagesScreen
+      StatusBar
+      ScreenBody
+        NavBar
+        RefreshRow
+        QuickAvatarRow
+        QuickAvatar
+      MessageSheet
+        ShortcutRow
+          ShortcutCard
+        ConversationList
+          ConversationCell
+      TabBar
+        TabItem
+*/
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #e7e7ea;
+  font-family: var(--jd-font);
+  color: var(--jd-bk01);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  min-height: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px 16px;
+}
+
+.device {
+  width: var(--layout-screen-width);
+  height: var(--layout-screen-height);
+  background: var(--jd-bk06);
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 16px 50px rgba(23, 29, 51, 0.16);
+  position: relative;
+}
+
+/* —— MessagesScreen —— */
+.screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background-color: var(--jd-bk06);
+  /* 先横向铺首页的粉到紫，再用纵向白色盖住下半，只留下顶部。
+     iOS 两层 LinearGradient，Android 两个 Brush，H5 两个 linear-gradient。 */
+  background-image:
+    linear-gradient(180deg, transparent 0%, var(--jd-bk06) var(--layout-home-wash-fade)),
+    linear-gradient(
+      90deg,
+      var(--jd-home-wash-left) 0%,
+      var(--jd-home-wash-mid) 48%,
+      var(--jd-home-wash-right) 100%
+    );
+}
+
+.screen-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  padding-bottom: 108px;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-body > [data-panel] {
+  flex: 1;
+}
+
+.screen-body::-webkit-scrollbar {
+  width: 0;
+}
+
+/* —— StatusBar（系统控件。Android 换原生状态栏，H5 可整段去掉）—— */
+.status-bar {
+  height: var(--layout-status-height);
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 22px 8px;
+}
+
+.status-time {
+  font-family: var(--jd-font-system);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  width: 72px;
+}
+
+.status-icons {
+  width: 72px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-icons svg {
+  display: block;
+}
+
+/* —— NavBar —— */
+.nav-bar {
+  height: var(--layout-nav-height);
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--layout-gutter);
+}
+
+.nav-bar__title {
+  margin: 0;
+  font-size: var(--jd-title-size);
+  font-weight: var(--jd-title-weight);
+  line-height: 24px;
+  color: var(--jd-bk01);
+}
+
+/* iOS 26 导航按钮是一块液态玻璃。Android 用圆形 IconButton，H5 用这段。 */
+.nav-bar__action {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--jd-bk01);
+  border-radius: var(--jd-radius-full);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.32));
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.7),
+    0 1px 1px rgba(23, 29, 51, 0.04),
+    0 8px 16px rgba(23, 29, 51, 0.08);
+}
+
+.nav-bar__action svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* —— RefreshRow：头像上一行 —— */
+.refresh-row {
+  height: 0;
+  overflow: hidden;
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.refresh-row--settle {
+  transition: height 240ms ease;
+}
+
+.refresh-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--jd-radius-full);
+  border: 2px solid var(--jd-bk03-30);
+  border-top-color: var(--jd-bk01);
+  opacity: 0;
+}
+
+.refresh-row--loading .refresh-spinner {
+  animation: refresh-spin 0.7s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* —— QuickAvatarRow —— */
+.quick-avatar-row {
+  margin: var(--layout-quick-top) var(--layout-gutter) 0;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--layout-quick-gap);
+}
+
+.quick-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: var(--layout-quick-avatar);
+  transition: opacity var(--jd-motion-state);
+}
+
+.quick-avatar:active {
+  opacity: 0.72;
+}
+
+.quick-avatar__ring {
+  width: var(--layout-quick-ring);
+  height: var(--layout-quick-ring);
+  padding: var(--layout-quick-ring-stroke);
+  box-sizing: border-box;
+  border-radius: var(--jd-radius-full);
+  display: flex;
+  background: transparent;
+}
+
+.quick-avatar--unread .quick-avatar__ring {
+  background: var(--jd-unread-ring);
+}
+
+.quick-avatar__photo {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--jd-radius-full);
+  border: var(--layout-quick-ring-gap) solid var(--jd-bk06);
+  box-sizing: border-box;
+  object-fit: cover;
+  background: var(--jd-bk04);
+  display: block;
+}
+
+.quick-avatar__name {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--jd-bk01);
+  white-space: nowrap;
+}
+
+/* —— MessageSheet —— */
+[data-panel="messages"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.message-sheet {
+  flex: 1;
+  margin-top: 8px;
+  padding-top: var(--layout-shortcut-top);
+  display: flex;
+  flex-direction: column;
+  background: var(--jd-bk06);
+  border-radius: var(--layout-sheet-radius) var(--layout-sheet-radius) 0 0;
+}
+
+/* —— ShortcutRow —— */
+.shortcut-row {
+  margin: 0 var(--layout-gutter);
+  display: flex;
+  flex-direction: row;
+  gap: var(--layout-shortcut-gap);
+}
+
+.shortcut-card {
+  flex: 1;
+  height: var(--layout-shortcut-height);
+  border-radius: var(--layout-shortcut-radius);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity var(--jd-motion-state);
+}
+
+.shortcut-card:active {
+  opacity: 0.72;
+}
+
+.shortcut-card--course {
+  background: var(--jd-course-surface);
+  color: var(--jd-course-fg);
+  --hole: var(--jd-course-surface);
+}
+
+.shortcut-card--consult {
+  background: var(--jd-consult-surface);
+  color: var(--jd-consult-fg);
+  --hole: var(--jd-consult-surface);
+}
+
+.shortcut-card__icon {
+  width: var(--layout-icon-shortcut);
+  height: var(--layout-icon-shortcut);
+  display: flex;
+}
+
+.shortcut-card__icon img {
+  width: 19px;
+  height: 22px;
+  display: block;
+}
+
+.shortcut-card__label {
+  font-size: var(--jd-shortcut-size);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* —— ConversationList —— */
+.conversation-list {
+  margin-top: var(--layout-list-top);
+  display: flex;
+  flex-direction: column;
+}
+
+.conversation-cell {
+  height: var(--layout-cell-height);
+  padding: 0 var(--layout-gutter);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--layout-cell-gap);
+  text-align: left;
+  position: relative;
+  background: var(--jd-bk06);
+  transition: background var(--jd-motion-state);
+}
+
+.conversation-cell--assistant {
+  background: var(--jd-bk04);
+}
+
+.conversation-cell:active {
+  background: var(--jd-bk04);
+}
+
+.conversation-cell__avatar {
+  width: var(--layout-avatar);
+  height: var(--layout-avatar);
+  border-radius: var(--jd-radius-full);
+  flex: none;
+  object-fit: cover;
+  background: var(--jd-bk04);
+}
+
+.conversation-cell__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.conversation-cell__title-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.conversation-cell__title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--jd-cell-title-size);
+  font-weight: var(--jd-cell-title-weight);
+  line-height: 20px;
+  color: var(--jd-bk01);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conversation-cell__time {
+  flex: none;
+  font-size: var(--jd-meta-size);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--jd-text-meta);
+}
+
+.conversation-cell__preview {
+  font-size: var(--jd-preview-size);
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--jd-bk02);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conversation-cell::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--layout-gutter) + var(--layout-avatar) + var(--layout-cell-gap));
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--jd-bk00-08);
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+}
+
+/* —— 其他 Tab 的占位，方便在消息页外壳上接新页面 —— */
+.placeholder {
+  padding: 48px var(--layout-gutter) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.placeholder__title {
+  margin: 0;
+  font-size: var(--jd-title-size);
+  font-weight: var(--jd-title-weight);
+}
+
+.placeholder__text {
+  margin: 0;
+  font-size: var(--jd-preview-size);
+  line-height: 1.6;
+  color: var(--jd-bk02);
+}
+
+/* —— TabBar —— */
+.tab-bar {
+  position: absolute;
+  left: var(--layout-tab-inset-x);
+  right: var(--layout-tab-inset-x);
+  bottom: var(--layout-tab-inset-bottom);
+  height: var(--layout-tab-height);
+  padding: var(--layout-tab-pad) 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  background: var(--jd-bk06);
+  border-radius: var(--jd-radius-full);
+  box-shadow: 0 8px 28px var(--jd-shadow);
+}
+
+.tab-item {
+  flex: 1;
+  min-width: 0;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--jd-bk01);
+}
+
+.tab-item--selected {
+  background: var(--jd-tab-selected);
+  color: var(--jd-db01);
+}
+
+.tab-item__icon {
+  width: var(--layout-icon-tab);
+  height: var(--layout-icon-tab);
+  display: flex;
+}
+
+.tab-item__icon img {
+  display: block;
+}
+
+.tab-item__label {
+  font-size: var(--jd-tab-label-size);
+  font-weight: 400;
+  line-height: 14px;
+}
+
+.tab-item--selected .tab-item__label {
+  font-weight: 500;
+}
+
+.home-indicator {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 134px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: var(--jd-radius-full);
+  background: var(--jd-bk01);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* —— 简小单会话 —— */
+.chat-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--jd-bk05);
+}
+
+.chat-nav {
+  height: var(--layout-nav-height);
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.chat-nav__back,
+.chat-nav__end {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.chat-nav__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--jd-bk01);
+}
+
+.chat-nav__back svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.chat-nav__title {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: var(--jd-title-size);
+  font-weight: var(--jd-title-weight);
+  line-height: 24px;
+  color: var(--jd-bk01);
+}
+
+.chat-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 4px var(--layout-gutter) 32px;
+}
+
+.chat-body::-webkit-scrollbar {
+  width: 0;
+}
+
+.im-message {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.im-message__avatar {
+  width: var(--layout-avatar);
+  height: var(--layout-avatar);
+  border-radius: var(--jd-radius-full);
+  flex: none;
+  object-fit: cover;
+  background: var(--jd-bk04);
+}
+
+.im-message__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.im-message__meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.im-message__name {
+  font-size: var(--jd-cell-title-size);
+  font-weight: var(--jd-cell-title-weight);
+  line-height: 20px;
+  color: var(--jd-bk01);
+}
+
+.im-message__time {
+  flex: none;
+  font-size: var(--jd-meta-size);
+  line-height: 16px;
+  color: var(--jd-text-meta);
+}
+
+.im-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--jd-bk06);
+  border: 1px solid var(--jd-bk00-08);
+  border-radius: var(--jd-radius-card);
+}
+
+.im-card__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--jd-bk01);
+}
+
+.im-card__more {
+  color: var(--jd-bl01);
+}
+
+.im-card__photos {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.im-card__photos img,
+.im-card__video img,
+.im-card__banner {
+  width: 100%;
+  object-fit: cover;
+  border-radius: var(--jd-radius-xs);
+  display: block;
+  background: var(--jd-bk04);
+}
+
+.im-card__photos img {
+  flex: 1;
+  min-width: 0;
+  height: 108px;
+}
+
+.im-card__photos--one img {
+  height: 180px;
+}
+
+.im-card__video {
+  position: relative;
+  display: flex;
+}
+
+.im-card__video img {
+  height: 140px;
+}
+
+.im-card__video--tall img {
+  height: 200px;
+}
+
+.im-card__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: var(--jd-radius-full);
+  background: var(--jd-bk06);
+  color: var(--jd-bk01);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px var(--jd-shadow);
+}
+
+.im-card__play svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  display: block;
+}
+
+.im-card__banner {
+  height: 168px;
+}
+
+/* 原型调试，不进三端页面。每块 mock 是 .debug-section，以后往 #debug-sections 里加。 */
+.debug-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.debug-dock__toggle {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--jd-radius-full);
+  background: var(--jd-bk06);
+  box-shadow: 0 8px 28px var(--jd-shadow);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--jd-bk01);
+}
+
+.debug-dock--collapsed .debug-panel {
+  display: none;
+}
+
+.debug-panel {
+  width: 300px;
+  padding: 16px;
+  background: var(--jd-bk06);
+  border-radius: var(--jd-radius-card);
+  box-shadow: 0 8px 28px var(--jd-shadow);
+}
+
+.debug-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.debug-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.debug-section + .debug-section {
+  padding-top: 16px;
+  border-top: 1px solid var(--jd-bk00-08);
+}
+
+.debug-panel__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.debug-panel__rule {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--jd-bk02);
+}
+
+.debug-panel__order {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--jd-bk01);
+}
+
+.debug-card {
+  padding: 10px 0;
+  border-top: 1px solid var(--jd-bk00-08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.debug-card__name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.debug-card__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--jd-bk02);
+}
+
+.debug-card input[type="datetime-local"] {
+  width: 168px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid #e4e7f0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--jd-bk01);
+  background: var(--jd-bk06);
+}
+
+.debug-presets {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.debug-presets button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--jd-radius-full);
+  background: var(--jd-bk04);
+  font-size: 12px;
+  color: var(--jd-bk01);
+}
+
+@media (max-width: 420px) {
+  .stage {
+    padding: 0;
+    background: var(--jd-bk06);
+  }
+
+  .device {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .debug-dock {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcut-card,
+  .conversation-cell,
+  .quick-avatar,
+  .refresh-row--settle,
+  .refresh-spinner {
+    transition: none;
+    animation: none;
+  }
+}

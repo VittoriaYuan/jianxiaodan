@@ -1,0 +1,128 @@
+/*
+  简单心理 · 色组与消息页度量
+
+  单位：1x 逻辑像素。iOS pt = Android dp = H5 CSS px（画板宽 402）。
+  颜色只走色组名，不在组件里写散装色值。
+  日间为当前原型；夜间映射放在 [data-theme="dark"]，不自动切换。
+
+  对照：
+    iOS      Color / Asset 名与 --jd-* 去掉前缀后一致，如 BK01
+    Android  res/values/colors.xml 同名，如 bk01
+    H5       var(--jd-bk01)
+*/
+
+:root {
+  /* —— 品牌 / 功能色（日夜同色）—— */
+  --jd-pk01: #e59097;
+  --jd-bl01: #628bdb;
+  --jd-gd01: #d6a75c;
+  --jd-ye01: #ff9d4d;
+  --jd-re01: #e64c4c;
+  --jd-gr01: #29ab91;
+  --jd-bl02: #108ee9;
+
+  /* —— 中性色 · 日间 —— */
+  --jd-bk00: #000000;
+  --jd-bk00-08: rgba(0, 0, 0, 0.08);
+  --jd-bk01: #191919;
+  --jd-bk02: #808080;
+  --jd-bk03: #999999;
+  --jd-bk03-70: rgba(153, 153, 153, 0.7);
+  --jd-bk03-30: rgba(153, 153, 153, 0.3);
+  --jd-bk04: #f7f7f7;
+  --jd-bk05: #fafafa;
+  --jd-bk06: #ffffff;
+  --jd-bk08: #ffffff;
+  --jd-db01: #171d33;
+
+  /* 首页顶栏取色。左暖粉、中段淡紫、右冷紫，消息页顶部同一套，向下淡入 BK06。 */
+  --jd-home-wash-left: #fde2e1;
+  --jd-home-wash-mid: #f3eaf1;
+  --jd-home-wash-right: #d6dbf2;
+
+  /* 消息页语义色。浅底在色组里没有同名项，挂语义名方便三端抄。
+     课程接近 GD01 + 心情黄 soft；咨询接近 BL01。 */
+  --jd-course-surface: #f9f4eb;
+  --jd-course-fg: #cea967;
+  --jd-consult-surface: #eceff9;
+  --jd-consult-fg: #6a87d4;
+  --jd-text-meta: #b5b5b5;
+  --jd-tab-selected: #ededec;
+  --jd-shadow: rgba(23, 29, 51, 0.1);
+
+  /* —— 字体 —— */
+  --jd-font: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --jd-font-system: "SF Pro Text", "PingFang SC", sans-serif;
+
+  --jd-title-size: 17px;
+  --jd-title-weight: 600;
+  --jd-cell-title-size: 15px;
+  --jd-cell-title-weight: 500;
+  --jd-preview-size: 12px;
+  --jd-meta-size: 12px;
+  --jd-shortcut-size: 15px;
+  --jd-tab-label-size: 10px;
+
+  /* —— 圆角 —— */
+  --jd-radius-xs: 8px;
+  --jd-radius-card: 20px;
+  --jd-radius-full: 999px;
+
+  /* —— 消息页布局（MessagesScreen）—— */
+  --layout-screen-width: 402px;
+  --layout-screen-height: 874px;
+  --layout-gutter: 20px;
+  --layout-status-height: 54px;
+  --layout-nav-height: 44px;
+  --layout-quick-top: 10px;
+  --layout-quick-avatar: 48px;
+  --layout-quick-ring: 56px;
+  --layout-quick-ring-stroke: 2px;
+  --layout-quick-ring-gap: 2px;
+  --layout-quick-gap: 22px;
+  /* 未读环。PK01 与 BL01 各 70%，过渡中间加淡黄，也是 70%。
+     绕圈两段过渡都经过淡黄，接缝不会从粉直接跳到蓝。
+     iOS AngularGradient / Android SweepGradient，H5 conic-gradient。 */
+  --jd-unread-yellow: #f6e7a3;
+  --jd-unread-ring: conic-gradient(
+    from 210deg,
+    color-mix(in srgb, var(--jd-pk01) 70%, transparent),
+    color-mix(in srgb, var(--jd-unread-yellow) 70%, transparent) 25%,
+    color-mix(in srgb, var(--jd-bl01) 70%, transparent) 50%,
+    color-mix(in srgb, var(--jd-unread-yellow) 70%, transparent) 75%,
+    color-mix(in srgb, var(--jd-pk01) 70%, transparent)
+  );
+  --layout-shortcut-top: 16px;
+  --layout-sheet-radius: 20px;
+  --layout-shortcut-height: 48px;
+  --layout-shortcut-gap: 11px;
+  --layout-shortcut-radius: 8px;
+  --layout-list-top: 20px;
+  --layout-cell-height: 68px;
+  --layout-avatar: 40px;
+  --layout-cell-gap: 16px;
+  --layout-icon-nav: 22px;
+  --layout-icon-shortcut: 22px;
+  --layout-icon-tab: 24px;
+  --layout-tab-height: 62px;
+  --layout-tab-inset-x: 13px;
+  --layout-tab-inset-bottom: 16px;
+  --layout-tab-pad: 4px;
+  /* 顶部渐变淡出的距离。盖住状态栏、标题和快捷头像，列表落在 BK06 上。 */
+  --layout-home-wash-fade: 340px;
+
+  /* —— 动效 —— */
+  --jd-motion-state: 200ms ease;
+}
+
+[data-theme="dark"] {
+  --jd-bk00: #ffffff;
+  --jd-bk00-08: rgba(255, 255, 255, 0.1);
+  --jd-bk01: #fafafa;
+  --jd-bk02: #999999;
+  --jd-bk04: #20263b;
+  --jd-bk06: #171d33;
+  --jd-bk08: #191919;
+  --jd-db01: #fb89be;
+  --jd-shadow: rgba(0, 0, 0, 0.28);
+}
