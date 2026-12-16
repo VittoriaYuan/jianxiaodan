@@ -749,6 +749,26 @@
             <span class="boss-field__label"><i class="boss-req">*</i>跳转链接</span>
             <input class="boss-input" data-boss-extra type="text" placeholder="请输入跳转链接">
           </label>
+          <label class="boss-field" data-boss-field="article-title" hidden>
+            <span class="boss-field__label">标题</span>
+            <input class="boss-input" data-boss-extra type="text" placeholder="请输入标题">
+          </label>
+          <label class="boss-field boss-field--top" data-boss-field="article-desc" hidden>
+            <span class="boss-field__label">描述文案</span>
+            <textarea class="boss-textarea boss-textarea--short" data-boss-extra placeholder="请输入描述文案"></textarea>
+          </label>
+          <div class="boss-field boss-field--top" data-boss-field="article-cover" hidden>
+            <span class="boss-field__label">头图</span>
+            <div class="boss-field__stack">
+              <button class="boss-upload" type="button">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                  <path d="M11 4.5v13M4.5 11h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>上传图片</span>
+              </button>
+              <p class="boss-hint">最多 1 张，支持 JPG / JPEG / PNG，单张不超过 10MB</p>
+            </div>
+          </div>
           <div class="boss-field boss-field--top" data-boss-field="photo">
             <span class="boss-field__label"><i class="boss-req" data-boss-photo-req>*</i>图片</span>
             <div class="boss-field__stack">

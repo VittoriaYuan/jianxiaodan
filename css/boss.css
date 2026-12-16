@@ -321,6 +321,14 @@
   color: var(--jd-bk03);
 }
 
+.boss-textarea--short {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 96px;
+  padding-bottom: 8px;
+}
+
 .boss-count {
   position: absolute;
   right: 12px;

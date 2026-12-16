@@ -35,7 +35,7 @@
     course: ["content", "course"],
     activity: ["content", "link", "photo"],
     qa: ["content", "link"],
-    article: ["link"],
+    article: ["link", "article-title", "article-desc", "article-cover"],
   };
 
   var contentRequired = {
