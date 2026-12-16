@@ -711,13 +711,59 @@ button.im-card {
   text-align: left;
 }
 
-.im-activity {
-  align-self: flex-start;
-  width: 135px;
-  aspect-ratio: 9 / 16;
-  border-radius: var(--jd-radius-xs);
+/* 问答、H5 活动配图。高度 180，比例和多图一样：3:4、4:3、1:1。 */
+.im-ratio {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
+  min-width: 0;
+  margin-left: -12px;
+  margin-right: -12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.im-ratio::-webkit-scrollbar {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+.im-ratio img:first-child {
+  margin-left: 12px;
+}
+
+.im-ratio::after {
+  content: "";
+  flex: none;
+  width: 12px;
+}
+
+.im-ratio img {
+  height: 180px;
+  flex: none;
   object-fit: cover;
+  border-radius: var(--jd-radius-xs);
   display: block;
+  background: var(--jd-bk04);
+}
+
+.im-ratio .im-photo--34 {
+  width: 135px;
+  aspect-ratio: 3 / 4;
+}
+
+.im-ratio .im-photo--43 {
+  width: 240px;
+  aspect-ratio: 4 / 3;
+}
+
+.im-ratio .im-photo--11 {
+  width: 180px;
+  aspect-ratio: 1 / 1;
 }
 
 .activity-page__poster {
@@ -758,7 +804,9 @@ button.im-card {
   align-self: stretch;
   width: 100%;
   height: auto;
+  aspect-ratio: auto;
   border-radius: 0;
+  object-fit: contain;
 }
 
 /* 消息下的内容跳转卡。课程方形头图，咨询师圆形头像。 */

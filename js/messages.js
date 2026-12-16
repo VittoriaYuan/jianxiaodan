@@ -622,9 +622,47 @@
     }
   });
 
+  var standardRatios = [
+    [3 / 4, "im-photo--34"],
+    [4 / 3, "im-photo--43"],
+    [1, "im-photo--11"],
+  ];
+
+  function classifyPhoto(img) {
+    if (!img.naturalWidth || !img.naturalHeight) {
+      return;
+    }
+    var ratio = img.naturalWidth / img.naturalHeight;
+    var matched = standardRatios[0][1];
+    var distance = Math.abs(ratio - standardRatios[0][0]);
+    standardRatios.forEach(function (item) {
+      var gap = Math.abs(ratio - item[0]);
+      if (gap < distance) {
+        distance = gap;
+        matched = item[1];
+      }
+    });
+    img.classList.remove("im-photo--34", "im-photo--43", "im-photo--11", "im-photo--fit");
+    img.style.width = "";
+    img.classList.add(matched);
+  }
+
+  function bindPhotoFit() {
+    document.querySelectorAll(".im-card__photos img, .im-ratio img").forEach(function (img) {
+      if (img.complete) {
+        classifyPhoto(img);
+      } else {
+        img.addEventListener("load", function () {
+          classifyPhoto(img);
+        });
+      }
+    });
+  }
+
   bindPullToRefresh();
   bindChatVideos();
   bindMediaViewer();
+  bindPhotoFit();
   bindProtoNav();
   selectTab("messages");
 })();

@@ -34,7 +34,7 @@
     consult: ["content", "consult"],
     course: ["content", "course"],
     activity: ["content", "link", "photo"],
-    qa: ["content", "link"],
+    qa: ["content", "link", "photo"],
     article: ["link", "article-title", "article-desc", "article-cover"],
   };
 
