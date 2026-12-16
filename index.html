@@ -726,6 +726,7 @@
       <div class="boss-dialog" role="dialog" aria-modal="true" aria-labelledby="boss-dialog-title">
         <div class="boss-dialog__head">
           <h2 class="boss-dialog__title" id="boss-dialog-title">新增消息</h2>
+          <button class="boss-btn boss-btn--primary" type="button" data-boss-publish hidden>现在发布</button>
           <button class="boss-dialog__close" type="button" data-boss-close aria-label="关闭">×</button>
         </div>
         <div class="boss-dialog__form">
@@ -805,11 +806,17 @@
             <span class="boss-field__label"><i class="boss-req">*</i>课程ID</span>
             <input class="boss-input" data-boss-extra type="text" placeholder="多个课程用逗号隔开">
           </label>
+          <label class="boss-field boss-field--top" data-boss-schedule hidden>
+            <span class="boss-field__label">发布时间</span>
+            <span class="boss-field__stack">
+              <input class="boss-input" data-boss-extra data-boss-schedule-input type="datetime-local">
+              <p class="boss-hint">选填，按北京时间定时发布</p>
+            </span>
+          </label>
         </div>
         <div class="boss-dialog__foot">
           <button class="boss-btn boss-btn--ghost" type="button" data-boss-close>取消</button>
           <button class="boss-btn boss-btn--primary" type="button" data-boss-ok>确定</button>
-          <button class="boss-btn boss-btn--primary" type="button" data-boss-publish hidden>发布</button>
         </div>
       </div>
     </div>

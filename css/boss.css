@@ -304,6 +304,11 @@
   color: var(--jd-bk03);
 }
 
+.boss-field__stack > .boss-input {
+  width: 100%;
+  flex: none;
+}
+
 .boss-textarea {
   width: 100%;
   min-height: 168px;

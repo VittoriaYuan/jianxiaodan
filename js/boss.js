@@ -8,6 +8,8 @@
   var title = document.getElementById("boss-dialog-title");
   var okButton = document.querySelector("[data-boss-ok]");
   var publishButton = document.querySelector("[data-boss-publish]");
+  var closeButton = dialog.querySelector(".boss-dialog__close");
+  var scheduleField = document.querySelector("[data-boss-schedule]");
   var content = document.querySelector("[data-boss-content]");
   var count = document.querySelector("[data-boss-count]");
   var kind = document.querySelector("[data-boss-kind]");
@@ -88,9 +90,13 @@
   function openDialog(mode) {
     title.textContent = mode === "edit" ? "编辑消息" : mode === "view" ? "查看消息" : "新增消息";
     dialog.setAttribute("data-mode", mode);
-    publishButton.hidden = mode !== "edit";
-    okButton.hidden = mode === "view";
-    okButton.className = mode === "edit" ? "boss-btn boss-btn--ghost" : "boss-btn boss-btn--primary";
+    var drafting = mode !== "view";
+    publishButton.hidden = !drafting;
+    closeButton.hidden = drafting;
+    scheduleField.hidden = !drafting;
+    okButton.hidden = !drafting;
+    okButton.textContent = "保存";
+    okButton.className = "boss-btn boss-btn--ghost";
     setLocked(mode === "view");
     mask.hidden = false;
     syncKind();
