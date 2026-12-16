@@ -1,0 +1,354 @@
+/*
+  Boss 后台示意。在手机外面，不进三端页面。
+  切到「Boss后台」时替换手机预览。
+*/
+
+.boss {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  max-width: 1120px;
+  min-height: 720px;
+  padding: 20px 24px 28px;
+  background: var(--jd-bk06);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px var(--jd-shadow);
+  flex-direction: column;
+}
+
+.stage[data-proto="back"] .boss {
+  display: flex;
+}
+
+.stage[data-proto="back"] .device,
+.stage[data-proto="back"] .debug-dock {
+  display: none;
+}
+
+.boss-filters {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+}
+
+.boss-filter {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--jd-bk01);
+}
+
+.boss-select {
+  height: 32px;
+  min-width: 148px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--jd-bk03-30);
+  border-radius: 4px;
+  background-color: var(--jd-bk06);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23999999' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--jd-bk01);
+  appearance: none;
+}
+
+.boss-select--block {
+  flex: 1;
+  width: auto;
+  height: 36px;
+  min-width: 0;
+}
+
+.boss-select:has(option[value=""]:checked) {
+  color: var(--jd-bk03);
+}
+
+.boss-select option {
+  color: var(--jd-bk01);
+}
+
+.boss-btn {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.boss-btn--ghost {
+  background: var(--jd-bk06);
+  border-color: var(--jd-bk03-30);
+  color: var(--jd-bk01);
+}
+
+.boss-btn--primary {
+  background: var(--jd-gr01);
+  color: var(--jd-bk06);
+}
+
+.boss-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.boss-table th,
+.boss-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--jd-bk04);
+  text-align: left;
+  font-weight: 400;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.boss-table th:nth-child(1),
+.boss-table td:nth-child(1) {
+  width: 72px;
+}
+
+.boss-table th:nth-child(2),
+.boss-table td:nth-child(2) {
+  width: 128px;
+}
+
+.boss-table th:nth-child(3),
+.boss-table td:nth-child(3) {
+  width: 88px;
+}
+
+.boss-table th:nth-child(5),
+.boss-table td:nth-child(5) {
+  width: 96px;
+}
+
+.boss-table th:nth-child(6),
+.boss-table td:nth-child(6) {
+  width: 196px;
+}
+
+.boss-table th {
+  color: var(--jd-bk01);
+  background: var(--jd-bk05);
+  font-weight: 500;
+}
+
+.boss-table__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boss-table__ops {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.boss-table__ops button {
+  margin-left: 12px;
+  color: var(--jd-gr01);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.boss-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.boss-dialog {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 48px);
+  min-height: 560px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 20px 28px 24px;
+  background: var(--jd-bk06);
+  border-radius: 4px;
+}
+
+.boss-dialog__head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.boss-dialog__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.boss-dialog__close {
+  width: 32px;
+  height: 32px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--jd-bk02);
+}
+
+.boss-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.boss-dialog__foot {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.boss-dialog__foot .boss-btn {
+  height: 36px;
+  min-width: 76px;
+}
+
+.boss-dialog[data-mode="view"] .boss-select,
+.boss-dialog[data-mode="view"] .boss-textarea,
+.boss-dialog[data-mode="view"] .boss-input,
+.boss-dialog[data-mode="view"] .boss-upload {
+  background: var(--jd-bk05);
+  color: var(--jd-bk02);
+}
+
+.boss-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.boss-field--top {
+  align-items: flex-start;
+}
+
+.boss-field--top .boss-field__label {
+  padding-top: 8px;
+}
+
+.boss-field__label {
+  width: 96px;
+  white-space: nowrap;
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--jd-bk01);
+}
+
+.boss-req {
+  font-style: normal;
+  color: var(--jd-re01);
+}
+
+.boss-field__stack,
+.boss-textarea-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.boss-field__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.boss-textarea-wrap {
+  position: relative;
+}
+
+.boss-input {
+  flex: 1;
+  height: 36px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--jd-bk03-30);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--jd-bk01);
+}
+
+.boss-input::placeholder {
+  color: var(--jd-bk03);
+}
+
+.boss-textarea {
+  width: 100%;
+  min-height: 168px;
+  padding: 8px 12px 28px;
+  border: 1px solid var(--jd-bk03-30);
+  border-radius: 4px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--jd-bk01);
+}
+
+.boss-textarea::placeholder {
+  color: var(--jd-bk03);
+}
+
+.boss-count {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--jd-bk03);
+}
+
+.boss-upload {
+  width: 104px;
+  height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--jd-bk04);
+  border-radius: 4px;
+  background: var(--jd-bk05);
+  color: var(--jd-bk03);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.boss-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--jd-bk03);
+}

@@ -39,12 +39,13 @@
   --jd-home-wash-left: #fde2e1;
   --jd-home-wash-mid: #f3eaf1;
   --jd-home-wash-right: #d6dbf2;
-  /* 会话页只染头部。清淡蓝粉，状态栏和标题同一层，很快淡入 BK06。 */
+  /* 新首页纵向渐变。顶粉，到约四分之一落到浅灰。会话页整页同一层。 */
+  --jd-page-wash-top: #ffe7e9;
+  --jd-page-wash-end: #f5f5f5;
   --jd-chat-wash: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--jd-home-wash-right) 36%, var(--jd-bk06)) 0%,
-    color-mix(in srgb, var(--jd-home-wash-mid) 28%, var(--jd-bk06)) 78px,
-    var(--jd-bk06) 168px
+    var(--jd-page-wash-top) 0%,
+    var(--jd-page-wash-end) 25.561%
   );
 
   /* 消息页语义色。浅底在色组里没有同名项，挂语义名方便三端抄。

@@ -6,12 +6,24 @@
   <title>简单心理 · 消息</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/messages.css">
+  <link rel="stylesheet" href="css/boss.css">
 </head>
 <body>
   <!-- 桌面预览框。三端只翻译 .screen 里面的组件。 -->
-  <div class="stage">
+  <div class="stage" data-proto="front">
+    <!-- 原型范围切换，不在 .screen 里，不进三端页面。 -->
+    <nav class="proto-nav" aria-label="原型范围">
+      <div class="proto-tabs" role="tablist" aria-label="端">
+        <button class="proto-tab" type="button" role="tab" data-proto-tab="front" aria-selected="true">前端</button>
+        <button class="proto-tab" type="button" role="tab" data-proto-tab="back" aria-selected="false">Boss后台</button>
+      </div>
+      <div class="proto-tabs" role="tablist" aria-label="阶段" data-proto-phases>
+        <button class="proto-tab" type="button" role="tab" data-phase-tab="1" aria-selected="true">一期</button>
+        <button class="proto-tab" type="button" role="tab" data-phase-tab="2" aria-selected="false">二期</button>
+      </div>
+    </nav>
     <div class="device">
-      <div class="screen" data-screen="messages">
+      <div class="screen" data-screen="messages" data-phase="1">
 
         <!-- StatusBar -->
         <header class="status-bar" aria-hidden="true">
@@ -53,7 +65,7 @@
               <span class="refresh-spinner" aria-hidden="true"></span>
             </div>
 
-            <!-- QuickAvatarRow：由 js/quick-avatars.js 按未读、最新消息排序后渲染 -->
+            <!-- QuickAvatarRow：二期。一期不展示，由原型外的「二期」打开。 -->
             <div class="quick-avatar-row" id="quick-avatar-row"></div>
 
             <!-- MessageSheet：白底包住快捷入口和会话列表，上沿圆角 -->
@@ -77,13 +89,18 @@
             <!-- ConversationList -->
             <div class="conversation-list">
               <button class="conversation-cell" type="button" data-action="open-conversation" data-id="jianxiaodan">
-                <img class="conversation-cell__avatar" src="assets/avatar-jianxiaodan.png" alt="">
+                <img class="conversation-cell__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
                 <span class="conversation-cell__body">
                   <span class="conversation-cell__title-row">
                     <span class="conversation-cell__title">简小单</span>
                     <span class="conversation-cell__time">17:01</span>
                   </span>
-                  <span class="conversation-cell__preview">最近很多朋友在社区里获得了圣诞礼物，你要来看看么？</span>
+                  <span class="conversation-cell__preview-row">
+                    <span class="conversation-cell__preview">最近很多朋友在社区里获得了圣诞礼物，你要来看看么？</span>
+                    <span class="conversation-cell__unread">
+                      <span class="unread-count">1</span>
+                    </span>
+                  </span>
                 </span>
               </button>
 
@@ -160,7 +177,7 @@
           </div>
         </div>
 
-        <!-- 简小单会话。卡片按设计稿的信息流，头像、名称和时间都在卡片外。 -->
+        <!-- 简小单会话。头像贴在卡片左上，时间在卡片上方居中。 -->
         <section class="chat-screen" id="chat-screen" hidden>
           <header class="chat-nav">
             <button class="chat-nav__back" type="button" data-action="back-chat" aria-label="返回">
@@ -172,123 +189,356 @@
             <span class="chat-nav__end" aria-hidden="true"></span>
           </header>
           <div class="chat-body">
-            <article class="im-message">
-              <img class="im-message__avatar" src="assets/avatar-jianxiaodan.png" alt="">
-              <div class="im-message__main">
-                <div class="im-message__meta">
-                  <span class="im-message__name">简小单</span>
-                  <time class="im-message__time">17:01</time>
+            <article class="im-message" data-kind="qa">
+              <time class="im-message__time">12月15日 17:01</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
+                <div class="im-card">
+                  <p class="im-card__text">我们现在在问答社区中正在热烈讨论「为什么我们总被同类型故事吸引」，快来参与。</p>
+                  <button class="im-discuss" type="button" data-action="open-discuss" data-id="stories">
+                    <img class="im-discuss__poster" src="assets/chat/qa-stories.png" alt="为什么我们总被同类型故事吸引">
+                    <span class="im-article__stats">
+                      <span class="im-article__stat">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 3.6h9.6c.5 0 .9.4.9.9v5.2c0 .5-.4.9-.9.9H7.1L4.6 13v-2.4H3.2c-.5 0-.9-.4-.9-.9V4.5c0-.5.4-.9.9-.9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                        <span>86</span>
+                      </span>
+                      <span class="im-article__stat">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.2S2.6 9.7 2.6 6.2A2.7 2.7 0 0 1 8 5.1a2.7 2.7 0 0 1 5.4 1.1c0 3.5-5.4 7-5.4 7z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                        <span>214</span>
+                      </span>
+                    </span>
+                  </button>
                 </div>
+              </div>
+            </article>
+
+            <article class="im-message" data-kind="text">
+              <time class="im-message__time">12月15日 17:01</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
                 <div class="im-card">
                   <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。</p>
                 </div>
               </div>
             </article>
 
-            <article class="im-message">
-              <img class="im-message__avatar" src="assets/avatar-jianxiaodan.png" alt="">
-              <div class="im-message__main">
-                <div class="im-message__meta">
-                  <span class="im-message__name">简小单</span>
-                  <time class="im-message__time">16:48</time>
-                </div>
+            <article class="im-message" data-kind="course">
+              <time class="im-message__time">12月15日 16:55</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
                 <div class="im-card">
-                  <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又<span class="im-card__more">更多</span></p>
+                  <p class="im-card__text">这门课和你说的职业方向有关，可以先看看。</p>
+                  <button class="im-jump" type="button" data-action="open-course" data-id="career">
+                    <img class="im-jump__cover" src="assets/chat/photo-book.jpg" alt="">
+                    <span class="im-jump__body">
+                      <span class="im-jump__title">5天职业探索计划</span>
+                      <span class="im-jump__desc">0基础了解心理咨询师的日常工作，从兴趣走到一份可执行的计划</span>
+                      <span class="im-jump__tags">
+                        <span class="im-jump__tag">职业探索</span>
+                        <span class="im-jump__tag">入门</span>
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="im-message" data-kind="consult">
+              <time class="im-message__time">12月15日 16:50</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
+                <div class="im-card">
+                  <p class="im-card__text">如果你想约一位咨询师聊聊，这位最近有时间。</p>
+                  <button class="im-jump" type="button" data-action="open-consult" data-id="suwan">
+                    <img class="im-jump__avatar" src="assets/avatar-linxiao.jpg" alt="">
+                    <span class="im-jump__body">
+                      <span class="im-jump__title">苏晚</span>
+                      <span class="im-jump__meta">最近可约 12月18日 19:00</span>
+                      <span class="im-jump__meta">情绪困扰 · 视频 · 线上</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="im-message" data-kind="activity">
+              <time class="im-message__time">12月15日 16:47</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
+                <button class="im-card im-card--link" type="button" data-action="open-activity" data-id="new-year">
+                  <p class="im-card__text">新年活动上线了，来写下你对 2027 的期待。</p>
+                  <img class="im-activity" src="assets/chat/activity-2027.jpg" alt="2027 我有期待">
+                </button>
+              </div>
+            </article>
+
+            <article class="im-message" data-kind="photo">
+              <time class="im-message__time">12月15日 16:48</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
+                <div class="im-card">
+                  <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。</p>
                   <div class="im-card__photos im-card__photos--one">
-                    <img src="assets/chat/photo-a.jpg" alt="粉色和红色的花">
+                    <img class="im-photo--34" src="assets/chat/photo-window.jpg" alt="窗边的茶杯">
                   </div>
                 </div>
               </div>
             </article>
 
-            <article class="im-message">
-              <img class="im-message__avatar" src="assets/avatar-jianxiaodan.png" alt="">
-              <div class="im-message__main">
-                <div class="im-message__meta">
-                  <span class="im-message__name">简小单</span>
-                  <time class="im-message__time">16:20</time>
+            <article class="im-message" data-kind="photo">
+              <time class="im-message__time">12月15日 16:32</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
+                <div class="im-card">
+                  <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。</p>
+                  <div class="im-card__photos im-card__photos--one">
+                    <img class="im-photo--43" src="assets/chat/photo-path.jpg" alt="林间小路">
+                  </div>
                 </div>
+              </div>
+            </article>
+
+            <article class="im-message" data-kind="photo">
+              <time class="im-message__time">12月15日 16:20</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
                 <div class="im-card">
                   <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。</p>
                   <div class="im-card__photos">
-                    <img src="assets/chat/photo-a.jpg" alt="粉色和红色的花">
-                    <img src="assets/chat/photo-b.jpg" alt="加油站前的红色出租车">
+                    <img class="im-photo--34" src="assets/chat/photo-book.jpg" alt="桌上的笔记本">
+                    <img class="im-photo--43" src="assets/chat/photo-coast.jpg" alt="安静的海岸">
                   </div>
                 </div>
               </div>
             </article>
 
-            <article class="im-message">
-              <img class="im-message__avatar" src="assets/avatar-jianxiaodan.png" alt="">
-              <div class="im-message__main">
-                <div class="im-message__meta">
-                  <span class="im-message__name">简小单</span>
-                  <time class="im-message__time">15:36</time>
-                </div>
+            <article class="im-message" data-kind="photo">
+              <time class="im-message__time">12月15日 15:36</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
                 <div class="im-card">
                   <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。</p>
                   <div class="im-card__photos im-card__photos--three">
-                    <img src="assets/chat/photo-a.jpg" alt="粉色和红色的花">
-                    <img src="assets/chat/photo-b.jpg" alt="加油站前的红色出租车">
-                    <img src="assets/chat/photo-c.jpg" alt="站在林间的人">
+                    <img class="im-photo--34" src="assets/chat/photo-plant.jpg" alt="阳台上的绿植">
+                    <img class="im-photo--43" src="assets/chat/photo-cafe.jpg" alt="窗边的空桌">
+                    <img class="im-photo--11" src="assets/chat/photo-stones.jpg" alt="浅水里的石头">
                   </div>
                 </div>
               </div>
             </article>
 
-            <article class="im-message">
-              <img class="im-message__avatar" src="assets/avatar-jianxiaodan.png" alt="">
-              <div class="im-message__main">
-                <div class="im-message__meta">
-                  <span class="im-message__name">简小单</span>
-                  <time class="im-message__time">14:02</time>
-                </div>
+            <article class="im-message" data-kind="video">
+              <time class="im-message__time">12月15日 14:02</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
                 <div class="im-card">
-                  <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又<span class="im-card__more">更多</span></p>
+                  <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。</p>
                   <div class="im-card__video im-card__video--tall">
-                    <img src="assets/chat/photo-c.jpg" alt="林间视频">
-                    <span class="im-card__play" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="M9.2 7.6v8.8l7.2-4.4-7.2-4.4z" fill="currentColor"/></svg>
-                    </span>
+                    <video muted playsinline loop preload="metadata" poster="assets/chat/poster-rain.jpg" src="assets/chat/video-portrait.mp4" aria-label="雨后街道"></video>
+                    <img class="im-card__play" src="assets/icon-play.png" alt="" width="38" height="38">
                   </div>
                 </div>
               </div>
             </article>
 
-            <article class="im-message">
-              <img class="im-message__avatar" src="assets/avatar-jianxiaodan.png" alt="">
-              <div class="im-message__main">
-                <div class="im-message__meta">
-                  <span class="im-message__name">简小单</span>
-                  <time class="im-message__time">11:15</time>
-                </div>
+            <article class="im-message" data-kind="video">
+              <time class="im-message__time">12月15日 11:15</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
                 <div class="im-card">
-                  <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又<span class="im-card__more">更多</span></p>
+                  <p class="im-card__text">这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。这个周末的落叶，让人觉得又暖又凉。</p>
                   <div class="im-card__video">
-                    <img src="assets/chat/photo-b.jpg" alt="街头视频">
-                    <span class="im-card__play" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="M9.2 7.6v8.8l7.2-4.4-7.2-4.4z" fill="currentColor"/></svg>
-                    </span>
+                    <video muted playsinline loop preload="metadata" poster="assets/chat/poster-lake.jpg" src="assets/chat/video-landscape.mp4" aria-label="傍晚的湖面"></video>
+                    <img class="im-card__play" src="assets/icon-play.png" alt="" width="38" height="38">
                   </div>
                 </div>
               </div>
             </article>
 
-            <article class="im-message">
-              <img class="im-message__avatar" src="assets/avatar-jianxiaodan.png" alt="">
-              <div class="im-message__main">
-                <div class="im-message__meta">
-                  <span class="im-message__name">简小单</span>
-                  <time class="im-message__time">昨天</time>
-                </div>
-                <div class="im-card">
-                  <img class="im-card__banner" src="assets/chat/banner.png" alt="粉色天空下的蓝色海面">
-                  <p class="im-card__text">莉莉·艾伦确认成为 2026 Boardmasters 音乐节的压轴嘉宾</p>
-                </div>
+            <article class="im-message" data-kind="article">
+              <time class="im-message__time">12月14日</time>
+              <div class="im-message__row">
+                <img class="im-message__avatar" src="assets/avatar-jianxiaodan-beret-pink.png" alt="" data-jianxiaodan-avatar>
+                <button class="im-card im-card--article" type="button" data-action="open-article" data-id="boardmasters">
+                  <img class="im-card__banner" src="assets/chat/banner-stage.jpg" alt="黄昏的露天舞台">
+                  <div class="im-article">
+                    <div class="im-article__column">
+                      <span class="im-article__mark" aria-hidden="true">说</span>
+                      <span class="im-article__column-name">来访者说</span>
+                    </div>
+                    <p class="im-article__title">莉莉·艾伦确认成为 2026 Boardmasters 音乐节的压轴嘉宾</p>
+                    <div class="im-article__meta">
+                      <div class="im-article__stats">
+                        <span class="im-article__stat">
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.2S2.6 9.7 2.6 6.2A2.7 2.7 0 0 1 8 5.1a2.7 2.7 0 0 1 5.4 1.1c0 3.5-5.4 7-5.4 7z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                          <span>128</span>
+                        </span>
+                        <span class="im-article__stat">
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 3.6h9.6c.5 0 .9.4.9.9v5.2c0 .5-.4.9-.9.9H7.1L4.6 13v-2.4H3.2c-.5 0-.9-.4-.9-.9V4.5c0-.5.4-.9.9-.9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                          <span>36</span>
+                        </span>
+                      </div>
+                      <time class="im-article__time">12月14日</time>
+                    </div>
+                  </div>
+                </button>
               </div>
             </article>
           </div>
         </section>
+
+        <section class="article-screen" id="discuss-screen" hidden>
+          <header class="chat-nav">
+            <button class="chat-nav__back" type="button" data-action="back-discuss" aria-label="返回">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <h1 class="chat-nav__title">问答</h1>
+            <span class="chat-nav__end" aria-hidden="true"></span>
+          </header>
+          <div class="article-body">
+            <img class="im-discuss__poster im-discuss__poster--page" src="assets/chat/qa-stories.png" alt="为什么我们总被同类型故事吸引">
+            <div class="article-main">
+              <div class="im-article__stats">
+                <span class="im-article__stat">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 3.6h9.6c.5 0 .9.4.9.9v5.2c0 .5-.4.9-.9.9H7.1L4.6 13v-2.4H3.2c-.5 0-.9-.4-.9-.9V4.5c0-.5.4-.9.9-.9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                  <span>86</span>
+                </span>
+                <span class="im-article__stat">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.2S2.6 9.7 2.6 6.2A2.7 2.7 0 0 1 8 5.1a2.7 2.7 0 0 1 5.4 1.1c0 3.5-5.4 7-5.4 7z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                  <span>214</span>
+                </span>
+              </div>
+              <div class="article-copy">
+                <p>同样的情节看过很多遍，还是会点开下一条。想听听大家为什么会被同一类故事吸住。</p>
+                <p>欢迎从自己最近反复在看的内容讲起。点进这条讨论，就可以接着回复，也可以先给正在说的人一个抱抱。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="article-screen" id="course-screen" hidden>
+          <header class="chat-nav">
+            <button class="chat-nav__back" type="button" data-action="back-course" aria-label="返回">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <h1 class="chat-nav__title">课程</h1>
+            <span class="chat-nav__end" aria-hidden="true"></span>
+          </header>
+          <div class="article-body">
+            <div class="article-main">
+              <img class="jump-page__cover" src="assets/chat/photo-book.jpg" alt="">
+              <h2 class="article-title">5天职业探索计划</h2>
+              <p class="jump-page__desc">0基础了解心理咨询师的日常工作，从兴趣走到一份可执行的计划。</p>
+              <span class="im-jump__tags">
+                <span class="im-jump__tag">职业探索</span>
+                <span class="im-jump__tag">入门</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="article-screen" id="consult-screen" hidden>
+          <header class="chat-nav">
+            <button class="chat-nav__back" type="button" data-action="back-consult" aria-label="返回">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <h1 class="chat-nav__title">咨询师</h1>
+            <span class="chat-nav__end" aria-hidden="true"></span>
+          </header>
+          <div class="article-body">
+            <div class="article-main">
+              <img class="jump-page__avatar" src="assets/avatar-linxiao.jpg" alt="">
+              <h2 class="article-title">苏晚</h2>
+              <div class="jump-facts">
+                <div class="jump-fact">
+                  <span class="jump-fact__label">最近可约</span>
+                  <span>12月18日 19:00</span>
+                </div>
+                <div class="jump-fact">
+                  <span class="jump-fact__label">议题</span>
+                  <span>情绪困扰</span>
+                </div>
+                <div class="jump-fact">
+                  <span class="jump-fact__label">咨询方式</span>
+                  <span>视频</span>
+                </div>
+                <div class="jump-fact">
+                  <span class="jump-fact__label">地点</span>
+                  <span>线上</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="article-screen" id="activity-screen" hidden>
+          <header class="chat-nav">
+            <button class="chat-nav__back" type="button" data-action="back-activity" aria-label="返回">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <h1 class="chat-nav__title">新年活动</h1>
+            <span class="chat-nav__end" aria-hidden="true"></span>
+          </header>
+          <div class="article-body">
+            <img class="activity-page__poster" src="assets/chat/activity-2027.jpg" alt="2027 我有期待">
+          </div>
+        </section>
+
+        <section class="article-screen" id="article-screen" hidden>
+          <header class="chat-nav">
+            <button class="chat-nav__back" type="button" data-action="back-article" aria-label="返回">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <h1 class="chat-nav__title">来访者说</h1>
+            <span class="chat-nav__end" aria-hidden="true"></span>
+          </header>
+          <div class="article-body">
+            <img class="article-cover" src="assets/chat/banner-stage.jpg" alt="黄昏的露天舞台">
+            <div class="article-main">
+              <div class="im-article__column">
+                <span class="im-article__mark" aria-hidden="true">说</span>
+                <span class="im-article__column-name">来访者说</span>
+              </div>
+              <h2 class="article-title">莉莉·艾伦确认成为 2026 Boardmasters 音乐节的压轴嘉宾</h2>
+              <time class="article-time">12月14日</time>
+              <div class="article-copy">
+                <p>音乐节官方公布了 2026 年压轴演出名单。莉莉·艾伦将在最后一晚登台，这也是她时隔数年再次回到这个海边舞台。</p>
+                <p>演出安排在黄昏场。主办方说，舞台会面向海面，把日落留在表演开始之前。具体曲目还没有公布，现场会保留一段不提前预告的新歌。</p>
+                <p>门票仍按原日程开售。想去的人可以先看演出日期和场地说明，行程有变化时，栏目里会再更新一次。</p>
+              </div>
+              <div class="im-article__meta">
+                <div class="im-article__stats">
+                  <span class="im-article__stat">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.2S2.6 9.7 2.6 6.2A2.7 2.7 0 0 1 8 5.1a2.7 2.7 0 0 1 5.4 1.1c0 3.5-5.4 7-5.4 7z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                    <span>128</span>
+                  </span>
+                  <span class="im-article__stat">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 3.6h9.6c.5 0 .9.4.9.9v5.2c0 .5-.4.9-.9.9H7.1L4.6 13v-2.4H3.2c-.5 0-.9-.4-.9-.9V4.5c0-.5.4-.9.9-.9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                    <span>36</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="media-viewer" id="media-viewer" hidden>
+          <p class="media-viewer__count"></p>
+          <div class="media-viewer__stage">
+            <div class="media-viewer__track" hidden></div>
+            <div class="media-viewer__video-slot" hidden></div>
+          </div>
+        </div>
 
         <!-- TabBar -->
         <nav class="tab-bar" aria-label="主导航">
@@ -314,9 +564,10 @@
           </button>
 
           <button class="tab-item tab-item--selected" type="button" data-tab="messages" aria-selected="true">
-            <span class="tab-item__icon" aria-hidden="true">
+            <span class="tab-item__icon">
               <img data-icon src="assets/icon-tab-messages-line.png" alt="" width="20" height="19" hidden>
               <img data-icon-on src="assets/icon-tab-messages.png" alt="" width="20" height="19">
+              <span class="tab-item__dot" aria-hidden="true"></span>
             </span>
             <span class="tab-item__label">消息</span>
           </button>
@@ -332,6 +583,213 @@
         <div class="home-indicator" aria-hidden="true"></div>
       </div>
     </div>
+    <section class="boss" aria-label="Boss后台">
+      <div class="boss-filters">
+        <label class="boss-filter">
+          <span>发布状态</span>
+          <select class="boss-select">
+            <option value="">请选择发布状态</option>
+            <option>已发布</option>
+            <option>待发布</option>
+            <option>未通过</option>
+          </select>
+        </label>
+        <label class="boss-filter">
+          <span>创建时间排序</span>
+          <select class="boss-select">
+            <option>创建时间排序</option>
+            <option>从新到旧</option>
+            <option>从旧到新</option>
+          </select>
+        </label>
+        <label class="boss-filter">
+          <span>更新时间排序</span>
+          <select class="boss-select">
+            <option>更新时间排序</option>
+            <option>从新到旧</option>
+            <option>从旧到新</option>
+          </select>
+        </label>
+        <button class="boss-btn boss-btn--ghost" type="button">查询</button>
+        <button class="boss-btn boss-btn--primary" type="button" data-boss-add>新增</button>
+      </div>
+
+      <table class="boss-table">
+        <thead>
+          <tr>
+            <th>消息ID</th>
+            <th>用户ID</th>
+            <th>昵称</th>
+            <th>内容</th>
+            <th>消息类型</th>
+            <th class="boss-table__ops">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-id="112" data-published="true" data-account="jianxiaodan" data-kind="qa" data-text="我们现在在问答社区中正在热烈讨论「为什么我们总被同类型故事吸引」，快来参与。">
+            <td>112</td>
+            <td>10000000001</td>
+            <td>简小单</td>
+            <td class="boss-table__text">我们现在在问答社区中正在热烈讨论「为什么我们总被同类型故事吸引」，快来参与。</td>
+            <td>问答</td>
+            <td class="boss-table__ops">
+              <button type="button" data-boss-op="view">查看</button>
+            </td>
+          </tr>
+          <tr data-id="111" data-published="true" data-account="jianxiaodan" data-kind="text" data-text="这个周末的落叶，让人觉得又暖又凉。">
+            <td>111</td>
+            <td>10000000001</td>
+            <td>简小单</td>
+            <td class="boss-table__text">这个周末的落叶，让人觉得又暖又凉。</td>
+            <td>纯文字</td>
+            <td class="boss-table__ops">
+              <button type="button" data-boss-op="view">查看</button>
+            </td>
+          </tr>
+          <tr data-id="110" data-account="jianxiaodan" data-kind="course" data-text="5天职业探索计划">
+            <td>110</td>
+            <td>10000000001</td>
+            <td>简小单</td>
+            <td class="boss-table__text">5天职业探索计划</td>
+            <td>课程卡片</td>
+            <td class="boss-table__ops">
+              <button type="button" data-boss-op="view">查看</button>
+              <button type="button" data-boss-op="edit">编辑</button>
+              <button type="button" data-boss-op="publish">发布</button>
+            </td>
+          </tr>
+          <tr data-id="109" data-published="true" data-account="jianxiaodan" data-kind="consult" data-text="推荐咨询师苏晚，最近可约 12月18日 19:00。">
+            <td>109</td>
+            <td>10000000001</td>
+            <td>简小单</td>
+            <td class="boss-table__text">推荐咨询师苏晚，最近可约 12月18日 19:00。</td>
+            <td>咨询师卡片</td>
+            <td class="boss-table__ops">
+              <button type="button" data-boss-op="view">查看</button>
+            </td>
+          </tr>
+          <tr data-id="108" data-account="jianxiaodan" data-kind="activity" data-text="新年活动上线了，来写下你对 2027 的期待。">
+            <td>108</td>
+            <td>10000000001</td>
+            <td>简小单</td>
+            <td class="boss-table__text">新年活动上线了，来写下你对 2027 的期待。</td>
+            <td>H5活动</td>
+            <td class="boss-table__ops">
+              <button type="button" data-boss-op="view">查看</button>
+              <button type="button" data-boss-op="edit">编辑</button>
+              <button type="button" data-boss-op="publish">发布</button>
+            </td>
+          </tr>
+          <tr data-id="107" data-account="jianxiaodan" data-kind="article" data-text="莉莉·艾伦确认成为 2026 Boardmasters 音乐节的压轴嘉宾">
+            <td>107</td>
+            <td>10000000001</td>
+            <td>简小单</td>
+            <td class="boss-table__text">莉莉·艾伦确认成为 2026 Boardmasters 音乐节的压轴嘉宾</td>
+            <td>文章</td>
+            <td class="boss-table__ops">
+              <button type="button" data-boss-op="view">查看</button>
+              <button type="button" data-boss-op="edit">编辑</button>
+              <button type="button" data-boss-op="publish">发布</button>
+            </td>
+          </tr>
+          <tr data-id="106" data-published="true" data-account="jianxiaodan" data-kind="photo" data-text="窗边的光，适合慢慢看。">
+            <td>106</td>
+            <td>10000000001</td>
+            <td>简小单</td>
+            <td class="boss-table__text">窗边的光，适合慢慢看。</td>
+            <td>图片</td>
+            <td class="boss-table__ops">
+              <button type="button" data-boss-op="view">查看</button>
+            </td>
+          </tr>
+          <tr data-id="105" data-account="jianxiaodan" data-kind="video" data-text="雨天的一段影像。">
+            <td>105</td>
+            <td>10000000001</td>
+            <td>简小单</td>
+            <td class="boss-table__text">雨天的一段影像。</td>
+            <td>视频</td>
+            <td class="boss-table__ops">
+              <button type="button" data-boss-op="view">查看</button>
+              <button type="button" data-boss-op="edit">编辑</button>
+              <button type="button" data-boss-op="publish">发布</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="boss-mask" hidden>
+      <div class="boss-dialog" role="dialog" aria-modal="true" aria-labelledby="boss-dialog-title">
+        <div class="boss-dialog__head">
+          <h2 class="boss-dialog__title" id="boss-dialog-title">新增消息</h2>
+          <button class="boss-dialog__close" type="button" data-boss-close aria-label="关闭">×</button>
+        </div>
+        <div class="boss-dialog__form">
+          <label class="boss-field">
+            <span class="boss-field__label">内容类型</span>
+            <select class="boss-select boss-select--block" data-boss-kind>
+              <option value="text">纯文字</option>
+              <option value="photo" selected>图片</option>
+              <option value="video">视频</option>
+              <option value="consult">咨询师卡片</option>
+              <option value="course">课程卡片</option>
+              <option value="activity">H5活动</option>
+              <option value="qa">问答</option>
+              <option value="article">文章</option>
+            </select>
+          </label>
+          <label class="boss-field boss-field--top" data-boss-field="content">
+            <span class="boss-field__label"><i class="boss-req" data-boss-content-req>*</i>内容</span>
+            <span class="boss-textarea-wrap">
+              <textarea class="boss-textarea" data-boss-content maxlength="200" placeholder="请输入内容"></textarea>
+              <span class="boss-count" data-boss-count>0/200</span>
+            </span>
+          </label>
+          <label class="boss-field" data-boss-field="link" hidden>
+            <span class="boss-field__label"><i class="boss-req">*</i>跳转链接</span>
+            <input class="boss-input" data-boss-extra type="text" placeholder="请输入跳转链接">
+          </label>
+          <div class="boss-field boss-field--top" data-boss-field="photo">
+            <span class="boss-field__label"><i class="boss-req" data-boss-photo-req>*</i>图片</span>
+            <div class="boss-field__stack">
+              <button class="boss-upload" type="button">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                  <path d="M11 4.5v13M4.5 11h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>上传图片</span>
+              </button>
+              <p class="boss-hint">最多 9 张，支持 JPG / JPEG / PNG，单张不超过 10MB</p>
+            </div>
+          </div>
+          <div class="boss-field boss-field--top" data-boss-field="video" hidden>
+            <span class="boss-field__label"><i class="boss-req">*</i>视频</span>
+            <div class="boss-field__stack">
+              <button class="boss-upload" type="button">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                  <path d="M11 4.5v13M4.5 11h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>上传视频</span>
+              </button>
+              <p class="boss-hint">支持 MP4</p>
+            </div>
+          </div>
+          <label class="boss-field" data-boss-field="consult" hidden>
+            <span class="boss-field__label"><i class="boss-req">*</i>咨询师ID</span>
+            <input class="boss-input" data-boss-extra type="text" placeholder="多个咨询师用逗号隔开">
+          </label>
+          <label class="boss-field" data-boss-field="course" hidden>
+            <span class="boss-field__label"><i class="boss-req">*</i>课程ID</span>
+            <input class="boss-input" data-boss-extra type="text" placeholder="多个课程用逗号隔开">
+          </label>
+        </div>
+        <div class="boss-dialog__foot">
+          <button class="boss-btn boss-btn--ghost" type="button" data-boss-close>取消</button>
+          <button class="boss-btn boss-btn--primary" type="button" data-boss-ok>确定</button>
+          <button class="boss-btn boss-btn--primary" type="button" data-boss-publish hidden>发布</button>
+        </div>
+      </div>
+    </div>
+
     <aside class="debug-dock" id="debug-dock">
       <button class="debug-dock__toggle" id="debug-toggle" type="button" aria-expanded="true" aria-controls="debug-panel">收起</button>
       <div class="debug-panel" id="debug-panel">
@@ -342,5 +800,6 @@
   <script src="js/messages.js"></script>
   <script src="js/debug.js"></script>
   <script src="js/quick-avatars.js"></script>
+  <script src="js/boss.js"></script>
 </body>
 </html>

@@ -29,7 +29,7 @@
     {
       id: "jianxiaodan",
       name: "简小单",
-      avatar: "assets/avatar-jianxiaodan.png",
+      avatar: "assets/avatar-jianxiaodan-beret-pink.png",
       unread: true,
       lastMessageAt: "2026-12-15T17:01:00",
       conversationId: "jianxiaodan",
@@ -271,6 +271,69 @@
     render();
   }
 
+  var JIANXIAODAN_AVATARS = [
+    { id: "glasses", name: "眼镜猫", src: "assets/avatar-jianxiaodan-glasses.png" },
+    { id: "beret", name: "贝雷帽", src: "assets/avatar-jianxiaodan-beret.png" },
+    { id: "glasses-lilac", name: "眼镜猫·紫", src: "assets/avatar-jianxiaodan-glasses-lilac.png" },
+    { id: "beret-pink", name: "贝雷帽·粉", src: "assets/avatar-jianxiaodan-beret-pink.png" },
+  ];
+
+  function jianxiaodanItem() {
+    return items.filter(function (item) {
+      return item.id === "jianxiaodan";
+    })[0];
+  }
+
+  function applyJianxiaodanAvatar(src) {
+    var item = jianxiaodanItem();
+    if (item) {
+      item.avatar = src;
+    }
+    document.querySelectorAll("[data-jianxiaodan-avatar]").forEach(function (img) {
+      img.src = src;
+    });
+    render();
+  }
+
+  function renderAvatarDebug(host) {
+    var current = jianxiaodanItem();
+    host.replaceChildren();
+
+    var title = document.createElement("h2");
+    title.className = "debug-panel__title";
+    title.textContent = "简小单头像";
+
+    var rule = document.createElement("p");
+    rule.className = "debug-panel__rule";
+    rule.textContent = "切换后，顶部快捷头像、列表和会话里的简小单一起换。";
+
+    var row = document.createElement("div");
+    row.className = "debug-avatars";
+    JIANXIAODAN_AVATARS.forEach(function (option) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "debug-avatar";
+      if (current && current.avatar === option.src) {
+        button.classList.add("debug-avatar--selected");
+      }
+      var img = document.createElement("img");
+      img.src = option.src;
+      img.alt = "";
+      var name = document.createElement("span");
+      name.textContent = option.name;
+      button.appendChild(img);
+      button.appendChild(name);
+      button.addEventListener("click", function () {
+        applyJianxiaodanAvatar(option.src);
+      });
+      row.appendChild(button);
+    });
+
+    host.appendChild(title);
+    host.appendChild(rule);
+    host.appendChild(row);
+  }
+
   window.JDQuickAvatars = {
     sort: sortQuickAvatars,
     replace: function (next) {
@@ -286,6 +349,13 @@
     id: "quick-avatars",
     render: function (host) {
       renderDebug(host, sortQuickAvatars(items));
+    },
+  });
+
+  JDDebug.register({
+    id: "jianxiaodan-avatar",
+    render: function (host) {
+      renderAvatarDebug(host);
     },
   });
 
