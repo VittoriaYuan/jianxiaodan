@@ -3,13 +3,17 @@
 */
 
 (function () {
-  var mask = document.querySelector(".boss-mask");
-  var dialog = document.querySelector(".boss-dialog");
+  var mask = document.querySelector(".boss-mask:not([data-account-mask])");
+  var dialog = document.querySelector(".boss-mask:not([data-account-mask]) .boss-dialog");
   var title = document.getElementById("boss-dialog-title");
   var okButton = document.querySelector("[data-boss-ok]");
   var publishButton = document.querySelector("[data-boss-publish]");
   var closeButton = dialog.querySelector(".boss-dialog__close");
   var scheduleField = document.querySelector("[data-boss-schedule]");
+  var audienceField = document.querySelector("[data-boss-audience]");
+  var excelBox = document.querySelector("[data-boss-excel]");
+  var excelFile = document.querySelector("[data-boss-excel-file]");
+  var excelName = document.querySelector("[data-boss-excel-name]");
   var content = document.querySelector("[data-boss-content]");
   var count = document.querySelector("[data-boss-count]");
   var kind = document.querySelector("[data-boss-kind]");
@@ -19,9 +23,15 @@
   var extras = document.querySelectorAll("[data-boss-extra]");
   var add = document.querySelector("[data-boss-add]");
   var boss = document.querySelector(".boss");
+  var accountMask = document.querySelector("[data-account-mask]");
+  var accountName = document.querySelector("[data-account-name]");
+  var accountPreview = document.querySelector("[data-account-avatar-preview]");
+  var accountFile = document.querySelector("[data-account-avatar-file]");
   var currentRow = null;
+  var accountRow = null;
+  var pendingAvatar = "";
 
-  if (!mask || !boss || !add) {
+  if (!mask || !boss || !add || !accountMask) {
     return;
   }
 
@@ -72,9 +82,21 @@
     dialog.querySelectorAll("textarea, input").forEach(function (node) {
       node.readOnly = locked;
     });
-    dialog.querySelectorAll("select, .boss-upload").forEach(function (node) {
+    dialog.querySelectorAll("select, .boss-upload, input[type=radio], [data-boss-excel-pick]").forEach(function (node) {
       node.disabled = locked;
     });
+  }
+
+  function syncAudience() {
+    var partial = dialog.querySelector('input[name="boss-audience"][value="partial"]').checked;
+    excelBox.hidden = !partial;
+  }
+
+  function resetAudience() {
+    dialog.querySelector('input[name="boss-audience"][value="all"]').checked = true;
+    excelFile.value = "";
+    excelName.textContent = "支持 .xlsx / .xls";
+    syncAudience();
   }
 
   function markPublished(row) {
@@ -82,6 +104,10 @@
       return;
     }
     row.setAttribute("data-published", "true");
+    var status = row.querySelector("[data-boss-status]");
+    if (status) {
+      status.textContent = "已发布";
+    }
     row.querySelectorAll('[data-boss-op="edit"], [data-boss-op="publish"]').forEach(function (button) {
       button.remove();
     });
@@ -94,6 +120,8 @@
     publishButton.hidden = !drafting;
     closeButton.hidden = drafting;
     scheduleField.hidden = !drafting;
+    audienceField.hidden = !drafting;
+    resetAudience();
     okButton.hidden = !drafting;
     okButton.textContent = "保存";
     okButton.className = "boss-btn boss-btn--ghost";
@@ -106,12 +134,28 @@
     mask.hidden = true;
   }
 
+  function closeAccountDialog() {
+    accountMask.hidden = true;
+    accountFile.value = "";
+  }
+
+  function openAccountDialog(row) {
+    accountRow = row;
+    pendingAvatar = row.getAttribute("data-avatar") || "";
+    accountName.value = row.getAttribute("data-nickname") || "";
+    accountPreview.src = pendingAvatar;
+    accountPreview.alt = accountName.value;
+    closeDialog();
+    accountMask.hidden = false;
+  }
+
   function resetForm() {
     content.value = "";
     extras.forEach(function (input) {
       input.value = "";
     });
     kind.value = "photo";
+    resetAudience();
     syncCount();
     syncKind();
   }
@@ -121,6 +165,21 @@
     resetForm();
     openDialog("add");
     emit("boss-add-message", {});
+  });
+
+  audienceField.addEventListener("change", function (event) {
+    if (event.target.name === "boss-audience") {
+      syncAudience();
+    }
+  });
+
+  document.querySelector("[data-boss-excel-pick]").addEventListener("click", function () {
+    excelFile.click();
+  });
+
+  excelFile.addEventListener("change", function () {
+    var file = excelFile.files && excelFile.files[0];
+    excelName.textContent = file ? file.name : "支持 .xlsx / .xls";
   });
 
   content.addEventListener("input", syncCount);
@@ -146,7 +205,27 @@
     }
   });
 
+  function showBossPage(page) {
+    document.querySelectorAll("[data-boss-page]").forEach(function (tab) {
+      tab.setAttribute("aria-selected", tab.getAttribute("data-boss-page") === page ? "true" : "false");
+    });
+    boss.querySelectorAll("[data-boss-panel]").forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-boss-panel") !== page;
+    });
+    closeDialog();
+    closeAccountDialog();
+  }
+
   boss.addEventListener("click", function (event) {
+    var accountOp = event.target.closest("[data-account-op]");
+    if (accountOp) {
+      var row = accountOp.closest("tr");
+      emit("boss-account-edit", { id: row ? row.getAttribute("data-id") : "" });
+      if (row) {
+        openAccountDialog(row);
+      }
+      return;
+    }
     var op = event.target.closest("[data-boss-op]");
     if (!op) {
       return;
@@ -172,8 +251,57 @@
   });
 
   document.querySelector(".stage").addEventListener("click", function (event) {
+    var pageTab = event.target.closest("[data-boss-page]");
+    if (pageTab) {
+      showBossPage(pageTab.getAttribute("data-boss-page"));
+      return;
+    }
+    if (event.target.closest('[data-proto-tab="back"]')) {
+      showBossPage("messages");
+      return;
+    }
     if (event.target.closest('[data-proto-tab="front"]')) {
       closeDialog();
+      closeAccountDialog();
     }
+  });
+
+  document.querySelector("[data-account-avatar-pick]").addEventListener("click", function () {
+    accountFile.click();
+  });
+
+  accountFile.addEventListener("change", function () {
+    var file = accountFile.files && accountFile.files[0];
+    if (!file) {
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      pendingAvatar = String(reader.result || "");
+      accountPreview.src = pendingAvatar;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  accountMask.addEventListener("click", function (event) {
+    if (event.target === accountMask || event.target.closest("[data-account-close]")) {
+      closeAccountDialog();
+      return;
+    }
+    if (!event.target.closest("[data-account-save]") || !accountRow) {
+      return;
+    }
+    var nickname = accountName.value.trim();
+    if (!nickname) {
+      return;
+    }
+    accountRow.setAttribute("data-nickname", nickname);
+    accountRow.setAttribute("data-avatar", pendingAvatar);
+    accountRow.querySelector("[data-account-nickname]").textContent = nickname;
+    var thumb = accountRow.querySelector(".boss-account-avatar");
+    thumb.src = pendingAvatar;
+    thumb.alt = nickname;
+    emit("boss-account-save", { id: accountRow.getAttribute("data-id") });
+    closeAccountDialog();
   });
 })();

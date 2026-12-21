@@ -353,7 +353,8 @@
 
     function listPhotos(photo) {
       var message = photo.closest(".im-message");
-      return Array.prototype.slice.call(message.querySelectorAll(".im-card__photos img"));
+      var selector = photo.closest(".im-ratio") ? ".im-ratio img" : ".im-card__photos img";
+      return Array.prototype.slice.call(message.querySelectorAll(selector));
     }
 
     function updateCount() {
@@ -442,7 +443,7 @@
     closeMediaViewer = close;
 
     chat.addEventListener("click", function (event) {
-      var photo = event.target.closest(".im-card__photos img");
+      var photo = event.target.closest(".im-card__photos img, .im-ratio img");
       if (photo) {
         photos = listPhotos(photo);
         showPhoto(photos.indexOf(photo));

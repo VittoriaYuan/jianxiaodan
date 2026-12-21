@@ -779,6 +779,31 @@ button.im-card {
   color: var(--jd-bk01);
 }
 
+button.im-card__text {
+  width: 100%;
+  text-align: left;
+}
+
+.im-card__more {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--jd-bk04);
+  font-size: var(--jd-meta-size);
+  line-height: 16px;
+  color: var(--jd-bk02);
+  text-align: left;
+}
+
+.im-card__more svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
 /* 问答活动：正文下面挂讨论帖。文字大图可点，跳到帖子。 */
 .im-discuss {
   width: 100%;
@@ -809,7 +834,14 @@ button.im-card {
   object-fit: contain;
 }
 
-/* 消息下的内容跳转卡。课程方形头图，咨询师圆形头像。 */
+/* 消息下的内容跳转卡。课程方形头图，咨询师圆形头像。多张时纵向排列。 */
+.im-jump-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
 .im-jump {
   width: 100%;
   display: flex;
@@ -1211,6 +1243,11 @@ button.im-card {
   gap: 6px;
 }
 
+.im-article__column .im-article__time,
+.im-article__column .article-time {
+  margin-left: auto;
+}
+
 .im-article__mark {
   width: 28px;
   height: 28px;
@@ -1238,6 +1275,18 @@ button.im-card {
   font-weight: 600;
   line-height: 24px;
   color: var(--jd-bk01);
+}
+
+.im-article__desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--jd-bk02);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .im-article__meta {
@@ -1323,6 +1372,16 @@ button.im-card {
 
 .stage[data-proto="back"] [data-proto-phases] {
   display: none;
+}
+
+[data-boss-pages] {
+  display: none;
+}
+
+.stage[data-proto="back"] [data-boss-pages] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 /* 原型调试，不进三端页面。每块 mock 是 .debug-section，以后往 #debug-sections 里加。 */
