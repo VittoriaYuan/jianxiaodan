@@ -67,7 +67,7 @@
       node.hidden = shown.indexOf(node.getAttribute("data-boss-field")) === -1;
     });
     contentReq.hidden = !contentRequired[value];
-    photoReq.hidden = value !== "photo";
+    photoReq.hidden = value !== "photo" && value !== "qa" && value !== "activity";
   }
 
   function syncCount() {
