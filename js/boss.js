@@ -47,7 +47,7 @@
     course: ["content", "course"],
     activity: ["content", "link", "photo"],
     qa: ["content", "link", "photo"],
-    article: ["link", "article-title", "article-desc", "article-cover"],
+    article: ["article-id", "article-title", "article-desc", "article-cover"],
   };
 
   var contentRequired = {
